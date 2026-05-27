@@ -1,0 +1,37 @@
+name: Compiler Bowls
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer CMake
+        run: brew install cmake
+      - name: Télécharger JUCE
+        run: cd SpatialBall && git clone --depth=1 https://github.com/juce-framework/JUCE.git
+      - name: Compiler
+        run: |
+          cd SpatialBall
+          cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          cmake --build build --config Release -- -j$(sysctl -n hw.ncpu)
+      - name: Créer le PKG
+        run: |
+          cd SpatialBall
+          VST3=$(find build -name "*.vst3" -type d | head -1)
+          AU=$(find build -name "*.component" -type d | head -1)
+          mkdir -p /tmp/v/Library/Audio/Plug-Ins/VST3
+          mkdir -p /tmp/a/Library/Audio/Plug-Ins/Components
+          [ -n "$VST3" ] && cp -r "$VST3" /tmp/v/Library/Audio/Plug-Ins/VST3/
+          [ -n "$AU"   ] && cp -r "$AU"   /tmp/a/Library/Audio/Plug-Ins/Components/
+          pkgbuild --root /tmp/v --identifier com.lir6.bowls.vst3 --version 1.0.0 --install-location / /tmp/Bowls_VST3.pkg
+          pkgbuild --root /tmp/a --identifier com.lir6.bowls.au --version 1.0.0 --install-location / /tmp/Bowls_AU.pkg
+          productbuild --distribution installer/distribution.xml --package-path /tmp --resources installer/resources $GITHUB_WORKSPACE/Bowls_1.0.0_Installer.pkg
+      - name: Mettre le PKG en téléchargement
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bowls-macOS-Installer
+          path: Bowls_1.0.0_Installer.pkg
+          retention-days: 90
