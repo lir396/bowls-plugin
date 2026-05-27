@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+
+    <title>Bowls 1.0.0 — by Lir-6</title>
+    <background file="background.png"
+                alignment="bottomleft"
+                scaling="proportional"/>
+    <welcome file="welcome.html" mime-type="text/html"/>
+
+    <!-- macOS 10.15+ requis (JUCE 7 minimum) -->
+    <allowed-os-versions>
+        <os-version min="10.15"/>
+    </allowed-os-versions>
+
+    <options customize="always"
+             require-scripts="false"
+             rootVolumeOnly="true"
+             allow-external-scripts="false"/>
+
+    <choices-outline>
+        <line choice="vst3"/>
+        <line choice="au"/>
+    </choices-outline>
+
+    <!-- VST3 : Ableton, Reaper, Cubase, Studio One... -->
+    <choice id="vst3"
+            title="VST3"
+            description="Installe Bowls.vst3 dans ~/Library/Audio/Plug-Ins/VST3/&#10;Compatible : Ableton Live, Reaper, Cubase, Studio One, Bitwig..."
+            selected="true"
+            enabled="true">
+        <pkg-ref id="com.lir6.bowls.vst3"/>
+    </choice>
+
+    <!-- Audio Unit : Logic Pro, GarageBand, MainStage -->
+    <choice id="au"
+            title="Audio Unit (AU)"
+            description="Installe Bowls.component dans ~/Library/Audio/Plug-Ins/Components/&#10;Compatible : Logic Pro, GarageBand, MainStage..."
+            selected="true"
+            enabled="true">
+        <pkg-ref id="com.lir6.bowls.au"/>
+    </choice>
+
+    <pkg-ref id="com.lir6.bowls.vst3"
+             version="1.0.0"
+             onConclusion="none">Bowls_VST3.pkg</pkg-ref>
+
+    <pkg-ref id="com.lir6.bowls.au"
+             version="1.0.0"
+             onConclusion="none">Bowls_AU.pkg</pkg-ref>
+
+</installer-gui-script>
